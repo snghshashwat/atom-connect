@@ -2,12 +2,13 @@ import path from "node:path";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     root: path.join(__dirname),
   },
   // Native / heavy server deps must not be bundled by Next — they are required
   // at runtime in the Node process (route handlers share the SFU Hub instance).
-  serverExternalPackages: ["mediasoup", "ws"],
+  serverExternalPackages: ["mediasoup", "ws", "ffmpeg-static", "nodemailer"],
   async headers() {
     return [
       {

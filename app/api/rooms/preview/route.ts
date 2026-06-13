@@ -12,6 +12,11 @@ export async function GET(req: Request) {
   const session = svc.getSessionByInvite(token);
   if (!session) return error("This invite link is invalid or has expired", 404, "bad_invite");
   return json({
-    session: { title: session.title, agentName: session.agentName, status: session.status },
+    session: {
+      title: session.title,
+      agentName: session.agentName,
+      status: session.status,
+      customerLabel: session.customerLabel,
+    },
   });
 }

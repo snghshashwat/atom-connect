@@ -58,6 +58,7 @@ export async function POST(req: Request) {
     },
     you: {
       id: participant.id,
+      participantId: participant.id,
       role: participant.role,
       name: participant.name,
       rejoinToken: participant.rejoinToken,

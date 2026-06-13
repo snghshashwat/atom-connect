@@ -15,6 +15,8 @@ export interface RecordingDTO {
   durationMs?: number;
   size?: number;
   hasFile: boolean;
+  mime?: string;
+  format?: "mp4" | "webm";
 }
 
 export interface SessionSummaryDTO {
@@ -24,6 +26,8 @@ export interface SessionSummaryDTO {
   agentId: string;
   agentName: string;
   customerLabel?: string;
+  customerEmail?: string;
+  customerPhone?: string;
   inviteToken: string;
   createdAt: string;
   startedAt?: string;

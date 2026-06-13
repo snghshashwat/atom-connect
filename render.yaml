@@ -1,0 +1,73 @@
+# Render deployment manifest for Atom Connect.
+#
+# Atom Connect is a single Node process: it serves Next.js, terminates the
+# /ws signaling WebSocket, and hosts the mediasoup SFU in-process. The web
+# service below runs the same `npm run start` you'd use locally; the SFU
+# inherits Render's persistent process and shared file system.
+#
+# NOTE on mediasoup ports: Render's standard web-service runtime only exposes
+# the single HTTP/WebSocket port. The mediasoup transports are configured
+# below to also use TCP (port range MEDIASOUP_MIN_PORT…MEDIASOUP_MAX_PORT)
+# which works on Render Pro/Standard plans that allow additional listeners.
+# On the Free / Starter Web Service tier extra UDP/TCP ports are not
+# exposed, so for serious deployments use Fly.io/Railway/EC2 — see README.
+
+services:
+  - type: web
+    name: atom-connect
+    runtime: node
+    plan: standard
+    region: oregon
+    branch: main
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/metrics
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      # The IP/hostname that browsers reach for WebRTC. Set this to the
+      # render.com hostname (or a custom domain) after the first deploy.
+      - key: MEDIASOUP_ANNOUNCED_IP
+        sync: false
+      - key: MEDIASOUP_LISTEN_IP
+        value: 0.0.0.0
+      - key: MEDIASOUP_MIN_PORT
+        value: 40000
+      - key: MEDIASOUP_MAX_PORT
+        value: 40020
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: ATOM_MEMORY_ONLY
+        value: 0
+      # Optional EMAIL backends — set one in the Render dashboard to enable
+      # automatic invite sending. Resend is tried first, then SMTP.
+      # Without either, the Email button falls back to a mailto: link.
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM
+        sync: false
+      # SMTP (e.g. Gmail with an App Password — free, ~500/day).
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      # Demo-only: set to 1 to use Ethereal (no real delivery, preview URL
+      # returned per email). Useful for showcasing the flow without signing
+      # up for anything. Leave 0 in production.
+      - key: ENABLE_ETHEREAL
+        value: 0
+    disk:
+      name: atom-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

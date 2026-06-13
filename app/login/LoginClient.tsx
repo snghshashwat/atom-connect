@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Logo } from "@/components/Logo";
+import { PublicShell } from "@/components/PublicShell";
 
 const DEMO = [
   { label: "Agent — Maya", email: "maya@atom.dev", password: "agent", role: "Agent" },
@@ -44,7 +45,8 @@ export function LoginClient() {
   }
 
   return (
-    <main className="aurora" style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 20 }}>
+    <PublicShell>
+      <div className="aurora" style={{ flex: 1, display: "grid", placeItems: "center", padding: 20 }}>
       <div className="card fade-in" style={{ padding: 34, width: "100%", maxWidth: 410 }}>
         <div style={{ marginBottom: 22 }}>
           <Logo />
@@ -115,6 +117,7 @@ export function LoginClient() {
           ))}
         </div>
       </div>
-    </main>
+      </div>
+    </PublicShell>
   );
 }

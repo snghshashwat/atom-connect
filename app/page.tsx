@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getSessionUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
-import { Logo } from "@/components/Logo";
+import { PublicShell } from "@/components/PublicShell";
 
 const FEATURES = [
   { icon: "video", title: "Server-routed video", body: "Every track flows through your own mediasoup SFU — no peer-to-peer, no third-party video API." },
@@ -13,23 +13,9 @@ const FEATURES = [
 export default async function Home() {
   const user = await getSessionUser();
   return (
-    <main className="aurora" style={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
-      <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px clamp(20px, 5vw, 60px)" }}>
-        <Logo />
-        <nav style={{ display: "flex", gap: 10 }}>
-          {user ? (
-            <Link href={user.role === "admin" ? "/admin" : "/dashboard"} className="btn btn-ghost">
-              {user.role === "admin" ? "Admin console" : "Dashboard"}
-            </Link>
-          ) : (
-            <Link href="/login" className="btn btn-primary">
-              Sign in
-            </Link>
-          )}
-        </nav>
-      </header>
-
+    <PublicShell signedIn={user ? { name: user.name, role: user.role } : null}>
       <section
+        className="aurora"
         style={{
           flex: 1,
           display: "flex",
@@ -95,7 +81,7 @@ export default async function Home() {
                 alignItems: "center",
                 justifyContent: "center",
                 background: "var(--accent-soft)",
-                color: "#b6a9ff",
+                color: "var(--accent)",
                 marginBottom: 14,
               }}
             >
@@ -108,10 +94,6 @@ export default async function Home() {
           </div>
         ))}
       </section>
-
-      <footer className="text-faint" style={{ textAlign: "center", padding: "0 20px 28px", fontSize: 12.5 }}>
-        Built for AtomQuest Hackathon 1.0 — mediasoup SFU · Next.js · WebSocket signaling
-      </footer>
-    </main>
+    </PublicShell>
   );
 }

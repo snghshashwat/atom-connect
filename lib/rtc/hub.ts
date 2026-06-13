@@ -85,6 +85,56 @@ class Hub {
 
   async init(): Promise<void> {
     await this.getWorker();
+    // On boot, nobody is connected to this process. Any participant the DB
+    // still believes is "connected" or "disconnected" is a zombie from a
+    // previous process — usually a tab that was closed during a dev restart,
+    // before the 20s grace timer could fire. Sweep them so the UI doesn't
+    // render ghost tiles.
+    this.reconcileStaleParticipants("boot");
+  }
+
+  /** Mark every participant the hub does not actually hold as "left". On
+   *  boot, also end every "live" session the hub doesn't hold — those are
+   *  zombies from a previous process whose state can never be reclaimed.
+   */
+  private reconcileStaleParticipants(reason: "boot" | "tick"): void {
+    const participantHolders = new Set<string>();
+    const sessionHolders = new Set<string>();
+    for (const room of this.rooms.values()) {
+      sessionHolders.add(room.sessionId);
+      for (const peer of room.peers.values()) {
+        // A peer with a live socket OR an active grace timer is genuinely
+        // held by this process. Anything else is reclaimable.
+        if (peer.ws || peer.graceTimer) participantHolders.add(peer.participantId);
+      }
+    }
+    const swept = svc.sweepStaleParticipants(participantHolders);
+    for (const p of swept) {
+      svc.logEvent(
+        p.sessionId,
+        "left",
+        `${p.name} marked left (${reason === "boot" ? "process restart" : "reconciliation"})`,
+        { id: p.id, name: p.name, role: p.role },
+      );
+      const room = this.rooms.get(p.sessionId);
+      if (room) {
+        this.broadcast(room, { type: "participantLeft", participantId: p.id });
+      }
+    }
+
+    if (reason === "boot") {
+      // After participants are settled, end any session the DB still thinks
+      // is "live" — without a process holding it, it can't actually be live.
+      const ended = svc.endOrphanLiveSessions(sessionHolders);
+      for (const s of ended) {
+        svc.logEvent(s.id, "session-ended", "Session auto-ended on process restart");
+      }
+      if (swept.length > 0 || ended.length > 0) {
+        console.log(
+          `[hub] swept ${swept.length} stale participant(s) and ended ${ended.length} orphan session(s) on boot`,
+        );
+      }
+    }
   }
 
   private async getWorker(): Promise<M.Worker> {
@@ -620,6 +670,11 @@ class Hub {
           }
         }
       }
+      // Belt-and-suspenders: every heartbeat, finalize any DB participant the
+      // hub no longer holds. This is normally a no-op (onClose handles tab
+      // close + grace expiry inline) but it ensures consistency if a grace
+      // timer was ever lost or never armed.
+      this.reconcileStaleParticipants("tick");
     }, 25_000);
   }
 

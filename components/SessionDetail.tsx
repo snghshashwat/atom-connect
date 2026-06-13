@@ -125,9 +125,14 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
                 </div>
               </div>
               {r.status === "ready" && r.hasFile && (
-                <a className="btn btn-ghost btn-sm" href={`/api/recordings/${r.id}`} download>
-                  <Icon name="download" size={14} /> Download
-                </a>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <a className="btn btn-ghost btn-sm" href={`/recordings/${r.id}`}>
+                    <Icon name="play" size={14} /> Play
+                  </a>
+                  <a className="btn btn-ghost btn-sm" href={`/api/recordings/${r.id}`} download>
+                    <Icon name="download" size={14} /> Download
+                  </a>
+                </div>
               )}
             </div>
           ))}

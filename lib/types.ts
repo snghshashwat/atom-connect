@@ -24,6 +24,10 @@ export interface Session {
   agentName: string;
   /** Optional label for the expected customer (shown to the agent). */
   customerLabel?: string;
+  /** Optional customer email — used to send the invite via mailto:. */
+  customerEmail?: string;
+  /** Optional customer phone in E.164 (e.g. +911234567890) — used for WhatsApp. */
+  customerPhone?: string;
   /** Unguessable token embedded in the shareable invite link. */
   inviteToken: string;
   status: SessionStatus;

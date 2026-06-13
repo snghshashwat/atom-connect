@@ -406,22 +406,34 @@ export class RoomClient {
     this.send({ type: "recording", action: "stop" });
   }
   endSession(): void {
+    this.closedByUser = true;
     this.send({ type: "endSession" });
+    this.teardownMedia();
+    this.stopLocalTracks();
+    try {
+      this.ws?.close();
+    } catch {
+      /* ignore */
+    }
   }
 
   leave(): void {
     this.closedByUser = true;
     this.send({ type: "leave" });
     this.teardownMedia();
+    this.stopLocalTracks();
     try {
       this.ws?.close();
     } catch {
       /* ignore */
     }
-    for (const t of this.params.stream.getTracks()) t.stop();
   }
 
   destroy(): void {
+    // React unmount path (e.g. HMR / Fast Refresh, route change). Do NOT stop
+    // the local tracks here — `endSession`/`leave` already stopped them on the
+    // user-initiated exit, and the camera light should not turn off across an
+    // HMR-driven remount inside an active call.
     this.closedByUser = true;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.teardownMedia();
@@ -429,6 +441,16 @@ export class RoomClient {
       this.ws?.close();
     } catch {
       /* ignore */
+    }
+  }
+
+  private stopLocalTracks(): void {
+    for (const t of this.params.stream.getTracks()) {
+      try {
+        t.stop();
+      } catch {
+        /* ignore */
+      }
     }
   }
 

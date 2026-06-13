@@ -14,6 +14,7 @@ import type {
 import { RoomClient } from "@/lib/rtc/client";
 import type { PublicMessage, PublicParticipant, PublicRecording, PublicSession } from "@/lib/rtc/protocol";
 import { CompositeRecorder, type RecorderTile } from "@/lib/recorder";
+import { patchWebmDuration } from "@/lib/webmDuration";
 import type { Creds, RoomSessionInfo } from "./RoomShell";
 import { VideoTile, type TileData } from "./VideoTile";
 
@@ -58,6 +59,8 @@ export function CallStage({
   const [panel, setPanel] = useState<"none" | "chat" | "people">("none");
   const [unread, setUnread] = useState(0);
   const [recLocal, setRecLocal] = useState<"idle" | "recording" | "uploading">("idle");
+  const recStartRef = useRef<number>(0);
+  const [recElapsed, setRecElapsed] = useState(0);
   const [ended, setEnded] = useState<{ by?: string } | null>(null);
   const [elapsed, setElapsed] = useState(0);
 
@@ -118,6 +121,7 @@ export function CallStage({
     const t = setInterval(() => {
       const started = "startedAt" in session && session.startedAt ? new Date(session.startedAt).getTime() : callStartRef.current;
       setElapsed(Date.now() - started);
+      if (recStartRef.current) setRecElapsed(Date.now() - recStartRef.current);
     }, 1000);
     return () => clearInterval(t);
   }, [session]);
@@ -173,13 +177,22 @@ export function CallStage({
     const rec = recorderRef.current;
     if (!rec) return;
     recorderRef.current = null;
+    recStartRef.current = 0;
     setRecLocal("uploading");
     const { blob, durationMs } = await rec.stop();
     const recId = recordingIdRef.current;
     if (recId && blob.size > 0) {
+      let finalBlob = blob;
+      try {
+        finalBlob = await patchWebmDuration(blob, durationMs);
+      } catch {
+        // If patching fails for any reason fall back to the original blob —
+        // it still plays in Chromium-based browsers.
+        finalBlob = blob;
+      }
       try {
         const fd = new FormData();
-        fd.append("file", blob, "recording.webm");
+        fd.append("file", finalBlob, "recording.webm");
         fd.append("durationMs", String(durationMs));
         const res = await fetch(`/api/recordings/${recId}/upload`, { method: "POST", body: fd });
         if (!res.ok) toast("Recording upload failed", "error");
@@ -206,6 +219,8 @@ export function CallStage({
     recorderRef.current = new CompositeRecorder(buildRecorderTiles);
     recorderRef.current.start();
     setRecLocal("recording");
+    recStartRef.current = Date.now();
+    setRecElapsed(0);
     engineRef.current!.startRecording();
     toast("Recording started", "success");
   }
@@ -291,7 +306,11 @@ export function CallStage({
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {recLocal === "recording" && <span className="badge badge-recording"><span className="dot dot-live" /> REC</span>}
+          {recLocal === "recording" && (
+            <span className="badge badge-recording" title="Recording">
+              <span className="dot dot-live" /> REC <span className="mono" style={{ marginLeft: 4 }}>{formatRecClock(recElapsed)}</span>
+            </span>
+          )}
           {recLocal === "uploading" && <span className="badge badge-processing"><Icon name="refresh" size={12} className="spin" /> Saving</span>}
           {recLocal === "idle" && recording?.status === "ready" && <RecordingBadge status="ready" />}
           {status === "reconnecting" && <span className="badge badge-processing"><Icon name="refresh" size={12} className="spin" /> Reconnecting</span>}
@@ -300,7 +319,7 @@ export function CallStage({
         </div>
       </header>
 
-      <div style={{ flex: 1, display: "flex", minHeight: 0 }}>
+      <div className="call-body" style={{ flex: 1, display: "flex", minHeight: 0 }}>
         {/* Stage */}
         <div style={{ flex: 1, padding: "clamp(10px,2vw,20px)", minWidth: 0, display: "flex" }}>
           <div
@@ -322,7 +341,7 @@ export function CallStage({
         {/* Side panel */}
         {panel !== "none" && (
           <aside
-            className="slide-up"
+            className="slide-up call-panel"
             style={{
               width: "min(360px, 86vw)",
               borderLeft: "1px solid var(--border)",
@@ -548,6 +567,13 @@ function ChatPanel({
       </form>
     </div>
   );
+}
+
+function formatRecClock(ms: number): string {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2, "0")}`;
 }
 
 // --- People panel ----------------------------------------------------------

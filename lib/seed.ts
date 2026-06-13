@@ -58,6 +58,23 @@ export function buildSeed(): DB {
     endedByName: "Maya Reyes",
   };
 
+  // Pre-populated upcoming session so judges can try the "send invite by email
+  // / WhatsApp" flow without typing contact details first.
+  const demoUpcoming: Session = {
+    id: "ses_demo_shashwat",
+    title: "Onboarding walkthrough — Shashwat Singh",
+    agentId: "user_maya",
+    agentName: "Maya Reyes",
+    customerLabel: "Shashwat Singh",
+    customerEmail: "shashusingh27@gmail.com",
+    // Placeholder demo number — replace with a real one to actually test the
+    // WhatsApp deep-link in the dashboard. Format is E.164 (+<country><digits>).
+    customerPhone: "+91XXXXXXXXXX",
+    inviteToken: token(),
+    status: "scheduled",
+    createdAt: past(5),
+  };
+
   const agentP: Participant = {
     id: "par_demo_agent",
     sessionId: demoSession.id,
@@ -135,7 +152,7 @@ export function buildSeed(): DB {
 
   return {
     users,
-    sessions: [demoSession],
+    sessions: [demoUpcoming, demoSession],
     participants: [agentP, customerP],
     events,
     messages,

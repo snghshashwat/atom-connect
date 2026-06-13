@@ -56,6 +56,26 @@ export function VideoTile({ tile }: { tile: TileData }) {
         {!tile.micOn && <Icon name="micOff" size={13} />}
         <span>{tile.name}{tile.isYou ? " (You)" : ""}</span>
       </div>
+
+      <span
+        title={tile.role}
+        style={{
+          position: "absolute",
+          top: 12,
+          left: 12,
+          fontSize: 10.5,
+          fontWeight: 700,
+          letterSpacing: "0.06em",
+          textTransform: "uppercase",
+          padding: "3px 8px",
+          borderRadius: 999,
+          background: "rgba(8,9,15,0.62)",
+          border: "1px solid var(--border)",
+          color: tile.color,
+        }}
+      >
+        {tile.role}
+      </span>
     </div>
   );
 }

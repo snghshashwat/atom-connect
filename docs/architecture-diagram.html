@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Atom Connect — Architecture Diagram</title>
+  <style>
+    @page { size: A4 landscape; margin: 18mm; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #ffffff;
+      color: #0f172a;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .page {
+      width: 100%;
+      padding: 0;
+    }
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 16px;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+    }
+    .sub { font-size: 12.5px; color: #64748b; margin-top: 4px; }
+    .meta {
+      text-align: right;
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .meta strong { color: #0f172a; }
+
+    .diagram-wrap {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      background: linear-gradient(180deg, #f8fafc, #ffffff);
+    }
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    h2 {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6d5efc;
+      margin: 22px 0 10px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #ffffff;
+    }
+    .card h3 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .card p { font-size: 11px; color: #475569; line-height: 1.45; }
+
+    footer {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #64748b;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+    }
+    footer strong { color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <h1>Atom Connect — System Architecture</h1>
+        <div class="sub">Real-Time Video Support Platform · Owned-and-operated media path</div>
+      </div>
+      <div class="meta">
+        <strong>Shashwat Singh</strong><br/>
+        Thapar Institute of Engineering and Technology<br/>
+        AtomQuest Hackathon 1.0 Grand Finale
+      </div>
+    </header>
+
+    <div class="diagram-wrap">
+      <svg viewBox="0 0 1180 640" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g-browser" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#eef2ff"/>
+            <stop offset="1" stop-color="#dde3ff"/>
+          </linearGradient>
+          <linearGradient id="g-server" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#fff7ed"/>
+            <stop offset="1" stop-color="#ffedd5"/>
+          </linearGradient>
+          <linearGradient id="g-store" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#ecfdf5"/>
+            <stop offset="1" stop-color="#d1fae5"/>
+          </linearGradient>
+          <linearGradient id="g-sfu" x1="0" x2="0" y1="0" y2="1">
+            <stop offset="0" stop-color="#fef2f2"/>
+            <stop offset="1" stop-color="#fee2e2"/>
+          </linearGradient>
+          <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#475569"/>
+          </marker>
+          <marker id="arrowAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/>
+          </marker>
+          <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6d5efc"/>
+          </marker>
+        </defs>
+
+        <!-- Agent browser -->
+        <g>
+          <rect x="20" y="40" width="220" height="150" rx="14" fill="url(#g-browser)" stroke="#a5b4fc"/>
+          <text x="130" y="68" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">Agent Browser</text>
+          <text x="130" y="92" text-anchor="middle" font-size="11" fill="#3730a3">Next.js UI · /dashboard</text>
+          <text x="130" y="112" text-anchor="middle" font-size="11" fill="#3730a3">mediasoup-client</text>
+          <text x="130" y="132" text-anchor="middle" font-size="11" fill="#3730a3">Canvas + audio mixer</text>
+          <text x="130" y="152" text-anchor="middle" font-size="11" fill="#3730a3">MediaRecorder (WebM)</text>
+          <text x="130" y="174" text-anchor="middle" font-size="10.5" fill="#4f46e5" font-style="italic">starts &amp; ends sessions, records</text>
+        </g>
+
+        <!-- Customer browser -->
+        <g>
+          <rect x="20" y="450" width="220" height="150" rx="14" fill="url(#g-browser)" stroke="#a5b4fc"/>
+          <text x="130" y="478" text-anchor="middle" font-size="14" font-weight="700" fill="#1e1b4b">Customer Browser</text>
+          <text x="130" y="502" text-anchor="middle" font-size="11" fill="#3730a3">/join/&lt;token&gt; · /room/&lt;id&gt;</text>
+          <text x="130" y="522" text-anchor="middle" font-size="11" fill="#3730a3">mediasoup-client</text>
+          <text x="130" y="542" text-anchor="middle" font-size="11" fill="#3730a3">No install · no account</text>
+          <text x="130" y="564" text-anchor="middle" font-size="10.5" fill="#4f46e5" font-style="italic">joins by invite link only</text>
+        </g>
+
+        <!-- Custom Node server -->
+        <g>
+          <rect x="360" y="120" width="440" height="400" rx="16" fill="url(#g-server)" stroke="#fb923c"/>
+          <text x="580" y="148" text-anchor="middle" font-size="15" font-weight="700" fill="#7c2d12">Single Node Process (server/index.ts)</text>
+
+          <rect x="380" y="170" width="195" height="92" rx="10" fill="#ffffff" stroke="#fed7aa"/>
+          <text x="477" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">Next.js App Router</text>
+          <text x="477" y="212" text-anchor="middle" font-size="10.5" fill="#7c2d12">UI pages (App Router)</text>
+          <text x="477" y="228" text-anchor="middle" font-size="10.5" fill="#7c2d12">REST routes /api/*</text>
+          <text x="477" y="246" text-anchor="middle" font-size="10.5" fill="#7c2d12">auth · sessions · admin · metrics</text>
+
+          <rect x="585" y="170" width="195" height="92" rx="10" fill="#ffffff" stroke="#fed7aa"/>
+          <text x="682" y="192" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">WebSocket Signaling (/ws)</text>
+          <text x="682" y="212" text-anchor="middle" font-size="10.5" fill="#7c2d12">lib/rtc/hub.ts</text>
+          <text x="682" y="228" text-anchor="middle" font-size="10.5" fill="#7c2d12">presence · chat · transport setup</text>
+          <text x="682" y="246" text-anchor="middle" font-size="10.5" fill="#7c2d12">recording status broadcasts</text>
+
+          <rect x="380" y="282" width="400" height="115" rx="12" fill="url(#g-sfu)" stroke="#fca5a5"/>
+          <text x="580" y="306" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">mediasoup SFU (in-process)</text>
+          <text x="580" y="326" text-anchor="middle" font-size="11" fill="#991b1b">Workers · Routers · WebRtcTransports</text>
+          <text x="580" y="344" text-anchor="middle" font-size="11" fill="#991b1b">Producers (camera/mic) → Consumers</text>
+          <text x="580" y="362" text-anchor="middle" font-size="11" fill="#991b1b">UDP + TCP fallback · port range 40000-40020</text>
+          <text x="580" y="382" text-anchor="middle" font-size="11" fill="#991b1b" font-weight="700">All audio &amp; video flows THROUGH this server</text>
+
+          <rect x="380" y="417" width="195" height="82" rx="10" fill="#ffffff" stroke="#fed7aa"/>
+          <text x="477" y="438" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">Services / Access Control</text>
+          <text x="477" y="456" text-anchor="middle" font-size="10.5" fill="#7c2d12">lib/sessions.ts · lib/auth.ts</text>
+          <text x="477" y="472" text-anchor="middle" font-size="10.5" fill="#7c2d12">role checks · reconnect grace</text>
+          <text x="477" y="488" text-anchor="middle" font-size="10.5" fill="#7c2d12">RBAC: agent / admin / customer</text>
+
+          <rect x="585" y="417" width="195" height="82" rx="10" fill="#ffffff" stroke="#fed7aa"/>
+          <text x="682" y="438" text-anchor="middle" font-size="12" font-weight="700" fill="#9a3412">Observability</text>
+          <text x="682" y="456" text-anchor="middle" font-size="10.5" fill="#7c2d12">/api/metrics (Prometheus)</text>
+          <text x="682" y="472" text-anchor="middle" font-size="10.5" fill="#7c2d12">active rooms · errors · msgs</text>
+          <text x="682" y="488" text-anchor="middle" font-size="10.5" fill="#7c2d12">/admin live console</text>
+        </g>
+
+        <!-- Persistence -->
+        <g>
+          <rect x="900" y="120" width="260" height="180" rx="14" fill="url(#g-store)" stroke="#34d399"/>
+          <text x="1030" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#064e3b">Persistence Layer</text>
+          <text x="1030" y="172" text-anchor="middle" font-size="11" fill="#065f46">lib/store.ts (JSON / in-memory)</text>
+          <text x="1030" y="190" text-anchor="middle" font-size="10.5" fill="#065f46">data/db.json — sessions, participants,</text>
+          <text x="1030" y="206" text-anchor="middle" font-size="10.5" fill="#065f46">events, chat, attachments, recordings</text>
+          <text x="1030" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#064e3b">lib/blob.ts</text>
+          <text x="1030" y="246" text-anchor="middle" font-size="10.5" fill="#065f46">data/uploads/* · data/recordings/*</text>
+          <text x="1030" y="262" text-anchor="middle" font-size="10.5" fill="#065f46">in-memory fallback for read-only FS</text>
+          <text x="1030" y="284" text-anchor="middle" font-size="10.5" fill="#047857" font-style="italic">Render: mounted 1 GB persistent disk</text>
+        </g>
+
+        <!-- Notification channels -->
+        <g>
+          <rect x="900" y="340" width="260" height="180" rx="14" fill="#fdf4ff" stroke="#c084fc"/>
+          <text x="1030" y="368" text-anchor="middle" font-size="14" font-weight="700" fill="#581c87">Invite Hand-off (no engine)</text>
+          <text x="1030" y="390" text-anchor="middle" font-size="11" fill="#6b21a8">Email: Resend HTTP API (free 3K/mo)</text>
+          <text x="1030" y="408" text-anchor="middle" font-size="11" fill="#6b21a8">↳ fallback: mailto: deep link</text>
+          <text x="1030" y="426" text-anchor="middle" font-size="11" fill="#6b21a8">WhatsApp: https://wa.me/&lt;phone&gt; link</text>
+          <text x="1030" y="444" text-anchor="middle" font-size="11" fill="#6b21a8">Copy invite link always available</text>
+          <text x="1030" y="468" text-anchor="middle" font-size="10.5" fill="#7e22ce" font-style="italic">No in-house mail / SMS server.</text>
+          <text x="1030" y="484" text-anchor="middle" font-size="10.5" fill="#7e22ce" font-style="italic">Works with zero config — Resend is optional.</text>
+        </g>
+
+        <!-- Connections -->
+        <!-- Agent → Next.js REST -->
+        <line x1="240" y1="100" x2="360" y2="180" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="285" y="125" font-size="10" fill="#475569">HTTPS · REST</text>
+
+        <!-- Agent → /ws -->
+        <line x1="240" y1="140" x2="585" y2="210" stroke="#6d5efc" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowPurple)"/>
+        <text x="320" y="160" font-size="10" fill="#6d5efc">WebSocket /ws</text>
+
+        <!-- Agent ↔ SFU -->
+        <line x1="240" y1="180" x2="380" y2="320" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrowAccent)" marker-start="url(#arrowAccent)"/>
+        <text x="245" y="245" font-size="10" fill="#dc2626" font-weight="700">WebRTC media (SRTP)</text>
+
+        <!-- Customer → REST -->
+        <line x1="240" y1="510" x2="360" y2="440" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="270" y="490" font-size="10" fill="#475569">HTTPS · REST</text>
+
+        <!-- Customer → /ws -->
+        <line x1="240" y1="540" x2="585" y2="225" stroke="#6d5efc" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowPurple)"/>
+
+        <!-- Customer ↔ SFU -->
+        <line x1="240" y1="500" x2="380" y2="340" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrowAccent)" marker-start="url(#arrowAccent)"/>
+        <text x="245" y="430" font-size="10" fill="#dc2626" font-weight="700">WebRTC media (SRTP)</text>
+
+        <!-- Server → Persistence -->
+        <line x1="800" y1="220" x2="900" y2="220" stroke="#475569" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+        <text x="820" y="210" font-size="10" fill="#475569">read · write</text>
+
+        <!-- Server → Invite -->
+        <line x1="800" y1="440" x2="900" y2="420" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="815" y="435" font-size="10" fill="#475569">link only</text>
+
+        <!-- Legend -->
+        <g transform="translate(20,220)">
+          <text x="0" y="0" font-size="10" font-weight="700" fill="#0f172a">Legend</text>
+          <line x1="0" y1="14" x2="36" y2="14" stroke="#475569" stroke-width="2"/>
+          <text x="42" y="18" font-size="10" fill="#0f172a">HTTPS / REST</text>
+          <line x1="0" y1="34" x2="36" y2="34" stroke="#6d5efc" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="42" y="38" font-size="10" fill="#0f172a">WebSocket signaling</text>
+          <line x1="0" y1="54" x2="36" y2="54" stroke="#dc2626" stroke-width="2.5"/>
+          <text x="42" y="58" font-size="10" fill="#0f172a">WebRTC media (server-routed)</text>
+        </g>
+      </svg>
+    </div>
+
+    <h2>Key Properties</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Server-routed media</h3>
+        <p>All audio and video flows through the in-process mediasoup SFU. No peer-to-peer, no third-party hosted video API. Satisfies the "owned media path" constraint.</p>
+      </div>
+      <div class="card">
+        <h3>Single process, multi-role</h3>
+        <p>Next.js UI, REST handlers, WebSocket signaling, and the SFU live in one Node process so route handlers and the media layer can share the Hub instance directly.</p>
+      </div>
+      <div class="card">
+        <h3>Role-based access</h3>
+        <p>Agents own sessions, customers join only via short-lived invite tokens plus a private rejoin token. Admin can force-end any session and inspect live state.</p>
+      </div>
+      <div class="card">
+        <h3>Reconnect grace</h3>
+        <p>If a participant drops, their state is held briefly so a quick reconnect is seamless and other peers see no disconnect event. After the window expires they're marked "left".</p>
+      </div>
+      <div class="card">
+        <h3>Recording &amp; chat</h3>
+        <p>Agent browser composites the call to WebM, uploads to the server, ffmpeg-static transcodes WebM → MP4 (H.264 + AAC) so the file plays everywhere — QuickTime, WMP, iOS, Android, VLC.</p>
+      </div>
+      <div class="card">
+        <h3>Observability</h3>
+        <p>Prometheus-compatible <code>/api/metrics</code> exposes active sessions, connected participants, message count, errors, and recording counts. Optional bearer-token gate.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span><strong>Atom Connect</strong> · Real-Time Video Support Platform</span>
+      <span>Shashwat Singh · Thapar Institute of Engineering and Technology</span>
+      <span>AtomQuest Hackathon 1.0 Grand Finale</span>
+    </footer>
+  </div>
+</body>
+</html>

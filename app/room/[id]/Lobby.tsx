@@ -19,6 +19,9 @@ export function Lobby({
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const rafRef = useRef<number>(0);
+  // Set once the user has clicked Join — the stream is now owned by CallStage
+  // and the unmount cleanup must NOT stop its tracks.
+  const handedOffRef = useRef(false);
 
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
@@ -83,7 +86,9 @@ export function Lobby({
       window.clearTimeout(first);
       cancelAnimationFrame(rafRef.current);
       if (audioCtxRef.current && audioCtxRef.current.state !== "closed") audioCtxRef.current.close().catch(() => {});
-      streamRef.current?.getTracks().forEach((t) => t.stop());
+      // Only stop tracks if the user never made it into the call. After Join,
+      // ownership transfers to CallStage / RoomClient.
+      if (!handedOffRef.current) streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, [acquire]);
 
@@ -104,12 +109,15 @@ export function Lobby({
     const stream = streamRef.current ?? new MediaStream();
     stream.getAudioTracks().forEach((t) => (t.enabled = micOn));
     stream.getVideoTracks().forEach((t) => (t.enabled = camOn));
+    handedOffRef.current = true;
     onJoin({ stream, micOn: micOn && stream.getAudioTracks().length > 0, camOn: camOn && stream.getVideoTracks().length > 0 });
   }
 
   function joinWithoutDevices() {
     cancelAnimationFrame(rafRef.current);
     if (audioCtxRef.current && audioCtxRef.current.state !== "closed") audioCtxRef.current.close().catch(() => {});
+    // We're handing over an empty stream, but tracks (if any) on streamRef
+    // would still be ours to stop — leave that to the normal cleanup.
     onJoin({ stream: new MediaStream(), micOn: false, camOn: false });
   }
 

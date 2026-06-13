@@ -266,7 +266,10 @@ h4 {
 .ctrl.is-off {
   background: var(--danger-soft);
   border-color: rgba(251, 87, 116, 0.4);
-  color: #ffd8df;
+  color: var(--danger);
+}
+.ctrl.is-off .ctrl-label {
+  color: var(--danger);
 }
 .ctrl.is-active {
   background: var(--accent-soft);
@@ -277,6 +280,9 @@ h4 {
   background: linear-gradient(180deg, var(--danger), var(--danger-hover));
   border-color: transparent;
   color: #fff;
+}
+.ctrl-end .ctrl-label {
+  color: rgba(255, 255, 255, 0.92);
 }
 .ctrl-label {
   font-size: 11px;
@@ -562,11 +568,283 @@ h4 {
   animation: shimmer 1.5s infinite;
 }
 
+/* ---------- Call layout — stack stage + side panel on narrow screens ---------- */
+@media (max-width: 720px) {
+  .call-body {
+    flex-direction: column;
+  }
+  .call-panel {
+    width: 100% !important;
+    min-height: 240px;
+    max-height: 50vh;
+    border-left: none !important;
+    border-top: 1px solid var(--border);
+  }
+  .ctrl {
+    width: 52px;
+    height: 52px;
+  }
+  .ctrl-end {
+    width: 64px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* =========================================================================
+   Light theme — applied when <html data-theme="light"> is set by ThemeProvider.
+   ========================================================================= */
+
+html[data-theme="light"] {
+  --bg: #f6f7fb;
+  --bg-2: #eef0f7;
+  --surface: #ffffff;
+  --surface-2: #f3f4fa;
+  --surface-3: #e9ebf4;
+  --glass: rgba(255, 255, 255, 0.78);
+  --border: rgba(15, 17, 40, 0.10);
+  --border-strong: rgba(15, 17, 40, 0.18);
+
+  --text: #14172b;
+  --text-muted: #4b5170;
+  --text-faint: #7a809c;
+
+  --accent: #5a4bf0;
+  --accent-hover: #4a3bd6;
+  --accent-2: #0bb6d6;
+  --accent-soft: rgba(90, 75, 240, 0.10);
+  --accent-ring: rgba(90, 75, 240, 0.35);
+
+  --success: #14a875;
+  --success-soft: rgba(20, 168, 117, 0.12);
+  --danger: #e5365b;
+  --danger-hover: #c52a4d;
+  --danger-soft: rgba(229, 54, 91, 0.10);
+  --warning: #c2820a;
+  --warning-soft: rgba(194, 130, 10, 0.10);
+  --info: #1a8fd6;
+  --info-soft: rgba(26, 143, 214, 0.10);
+
+  --shadow-sm: 0 1px 2px rgba(15, 17, 40, 0.08);
+  --shadow-md: 0 8px 22px rgba(15, 17, 40, 0.08);
+  --shadow-lg: 0 24px 50px rgba(15, 17, 40, 0.12);
+  --shadow-glow: 0 0 0 1px var(--border), 0 10px 32px rgba(90, 75, 240, 0.18);
+}
+
+/* Map of hardcoded `rgba(255,255,255,…)` overlays → dark-on-white in light mode. */
+html[data-theme="light"] body {
+  background: var(--bg);
+}
+html[data-theme="light"] .aurora {
+  background:
+    radial-gradient(60rem 40rem at 12% -10%, rgba(90, 75, 240, 0.10), transparent 60%),
+    radial-gradient(50rem 36rem at 95% 0%, rgba(34, 211, 238, 0.10), transparent 55%),
+    radial-gradient(40rem 40rem at 60% 120%, rgba(229, 54, 91, 0.06), transparent 60%),
+    var(--bg);
+}
+html[data-theme="light"] .btn-ghost {
+  background: rgba(15, 17, 40, 0.04);
+}
+html[data-theme="light"] .btn-ghost:hover:not(:disabled) {
+  background: rgba(15, 17, 40, 0.08);
+}
+html[data-theme="light"] .btn-subtle:hover:not(:disabled) {
+  background: rgba(15, 17, 40, 0.05);
+}
+html[data-theme="light"] .icon-btn,
+html[data-theme="light"] .ctrl {
+  background: rgba(15, 17, 40, 0.04);
+}
+html[data-theme="light"] .icon-btn:hover,
+html[data-theme="light"] .ctrl:hover {
+  background: rgba(15, 17, 40, 0.08);
+}
+html[data-theme="light"] .input,
+html[data-theme="light"] .textarea,
+html[data-theme="light"] .select {
+  background: rgba(15, 17, 40, 0.03);
+}
+html[data-theme="light"] .input:focus,
+html[data-theme="light"] .textarea:focus,
+html[data-theme="light"] .select:focus {
+  background: rgba(15, 17, 40, 0.04);
+}
+html[data-theme="light"] .badge {
+  background: rgba(15, 17, 40, 0.04);
+}
+html[data-theme="light"] .badge-ended {
+  background: rgba(15, 17, 40, 0.05);
+}
+html[data-theme="light"] .kbd {
+  background: rgba(15, 17, 40, 0.06);
+}
+html[data-theme="light"] .skeleton {
+  background: rgba(15, 17, 40, 0.06);
+}
+html[data-theme="light"] .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(15, 17, 40, 0.06), transparent);
+}
+html[data-theme="light"] .tile {
+  background: radial-gradient(60% 60% at 50% 30%, #ffffff, #e9ebf4);
+}
+html[data-theme="light"] .tile-label {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--text);
+}
+html[data-theme="light"] *::-webkit-scrollbar-thumb {
+  background: rgba(15, 17, 40, 0.14);
+  background-clip: content-box;
+}
+html[data-theme="light"] *::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 17, 40, 0.26);
+  background-clip: content-box;
+}
+html[data-theme="light"] .badge-live,
+html[data-theme="light"] .badge-recording {
+  color: #b21539;
+}
+html[data-theme="light"] .badge-scheduled {
+  color: #0b6fa8;
+}
+html[data-theme="light"] .badge-ready {
+  color: #066a48;
+}
+html[data-theme="light"] .badge-processing {
+  color: #7a4d04;
+}
+
+/* Smooth theme transitions so toggle doesn't flash. */
+html.theme-ready body,
+html.theme-ready .card,
+html.theme-ready .glass,
+html.theme-ready .btn,
+html.theme-ready .input,
+html.theme-ready .textarea,
+html.theme-ready .select,
+html.theme-ready .badge,
+html.theme-ready .tile {
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+/* =========================================================================
+   App footer — shown on every shell.
+   ========================================================================= */
+
+.app-footer {
+  border-top: 1px solid var(--border);
+  padding: 16px clamp(16px, 4vw, 40px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+  background: var(--surface);
+}
+.app-footer a {
+  color: var(--text-muted);
+}
+.app-footer a:hover {
+  color: var(--text);
+}
+.app-footer .footer-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- App navbar layout ----------
+   Both AppShell and PublicShell use this class on the sticky header so all
+   nav items (icon buttons, nav links, theme toggle, user menu) share a single
+   row, consistent height, and a vertical baseline that doesn't drift when
+   labels wrap. */
+.app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 62px;
+  padding: 0 clamp(12px, 4vw, 40px);
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+}
+.app-nav .nav-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.app-nav .nav-group--start { gap: 14px; }
+.app-nav .nav-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  transition: background 140ms ease, border-color 140ms ease;
+  flex: none;
+}
+.app-nav .nav-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: var(--border-strong);
+}
+html[data-theme="light"] .app-nav .nav-btn {
+  background: rgba(15, 17, 40, 0.04);
+}
+html[data-theme="light"] .app-nav .nav-btn:hover {
+  background: rgba(15, 17, 40, 0.08);
+}
+.app-nav .nav-link {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  flex: none;
+}
+.app-nav .nav-link:hover { color: var(--text); }
+.app-nav .nav-link.is-active {
+  color: var(--text);
+  background: var(--surface-2);
+}
+.app-nav .nav-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+@media (max-width: 720px) {
+  /* Hide secondary text links on phones — the icon buttons cover navigation. */
+  .app-nav .nav-link-text { display: none; }
+}
+
+/* Stack the join page's two-column layout on narrow screens. */
+@media (max-width: 760px) {
+  .join-grid {
+    grid-template-columns: 1fr !important;
   }
 }

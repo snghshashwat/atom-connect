@@ -20,13 +20,21 @@ import type {
 
 // --- Sessions --------------------------------------------------------------
 
-export function createSession(agent: User, title: string, customerLabel?: string): Session {
+export function createSession(
+  agent: User,
+  title: string,
+  customerLabel?: string,
+  customerEmail?: string,
+  customerPhone?: string,
+): Session {
   const session: Session = {
     id: newId("ses"),
     title: title.trim() || "Support session",
     agentId: agent.id,
     agentName: agent.name,
     customerLabel: customerLabel?.trim() || undefined,
+    customerEmail: customerEmail?.trim() || undefined,
+    customerPhone: customerPhone?.trim() || undefined,
     inviteToken: randomToken(),
     status: "scheduled",
     createdAt: nowISO(),
@@ -164,6 +172,60 @@ export function setMedia(
   if (typeof media.camOn === "boolean") p.camOn = media.camOn;
   saveDB();
   return p;
+}
+
+/** Mark every "live" session that the hub does not actually hold as
+ *  "ended". Called at boot — a freshly-booted process holds no rooms, so any
+ *  session the DB thinks is live is a zombie from a previous process whose
+ *  participants have already been swept. Returns the sessions that were
+ *  changed so the caller can log events.
+ */
+export function endOrphanLiveSessions(holders: ReadonlySet<string>): Session[] {
+  const ended: Session[] = [];
+  const db = getDB();
+  for (const s of db.sessions) {
+    if (s.status !== "live") continue;
+    if (holders.has(s.id)) continue;
+    s.status = "ended";
+    if (!s.endedAt) s.endedAt = nowISO();
+    if (!s.endedByName) s.endedByName = "system (process restart)";
+    // Any recording still in progress finalizes to processing.
+    for (const r of db.recordings) {
+      if (r.sessionId === s.id && r.status === "recording") {
+        r.status = "processing";
+        r.stoppedAt = nowISO();
+      }
+    }
+    ended.push(s);
+  }
+  if (ended.length > 0) saveDB();
+  return ended;
+}
+
+/** Mark every participant that the hub *thinks* is still in the room as
+ *  "left" when no live peer is holding them. Used at startup (process
+ *  restart loses in-memory grace timers and leaves zombie "disconnected"
+ *  rows in the DB) and periodically as belt-and-suspenders.
+ *  Returns the participant ids that were swept so the caller can log events
+ *  and broadcast a single "participantLeft" if the room is still around.
+ */
+export function sweepStaleParticipants(holders: ReadonlySet<string>): Participant[] {
+  const swept: Participant[] = [];
+  const db = getDB();
+  for (const p of db.participants) {
+    if (p.state === "left") continue;
+    if (holders.has(p.id)) continue;
+    const session = db.sessions.find((s) => s.id === p.sessionId);
+    // If the session itself was ended, the existing end-session sweep already
+    // handled the participant. Anything still "connected"/"disconnected" in a
+    // not-ended session with no live peer is a zombie.
+    if (!session) continue;
+    p.state = "left";
+    if (!p.leftAt) p.leftAt = nowISO();
+    swept.push(p);
+  }
+  if (swept.length > 0) saveDB();
+  return swept;
 }
 
 /** Connected duration for the "who joined, when, how long" record. */

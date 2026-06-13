@@ -21,6 +21,8 @@ export function recordingView(r: Recording) {
     durationMs: r.durationMs,
     size: r.size,
     hasFile: !!r.storedName,
+    mime: r.mime,
+    format: r.storedName?.endsWith(".mp4") ? "mp4" : r.storedName?.endsWith(".webm") ? "webm" : undefined,
   };
 }
 
@@ -35,6 +37,8 @@ export function sessionSummary(session: Session) {
     agentId: session.agentId,
     agentName: session.agentName,
     customerLabel: session.customerLabel,
+    customerEmail: session.customerEmail,
+    customerPhone: session.customerPhone,
     inviteToken: session.inviteToken,
     createdAt: session.createdAt,
     startedAt: session.startedAt,
